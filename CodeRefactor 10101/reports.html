@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Weekly/Monthly Reports - Dashboard</title>
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app">
+    <!-- CHATBOT PANEL -->
+    <div id="chatbotPanel" class="chatbot-panel">
+      <div class="chatbot-header">
+        <h6><i class="bi bi-chat-dots me-2"></i>Weekly Report Assistant</h6>
+        <button id="closeChatbot" class="btn btn-ghost btn-sm">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+      
+      <div class="chatbot-status">
+        <div class="status-item">
+          <span class="status-label">Next Deadline:</span>
+          <span class="status-value" id="nextDeadline">Friday 11:59 PM</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">This Week:</span>
+          <span class="status-value" id="weekStatus">Pending</span>
+        </div>
+      </div>
+      
+      <div class="chatbot-content">
+        <div class="chat-messages" id="chatMessages">
+          <div class="message bot-message">
+            <i class="bi bi-robot"></i>
+            <div class="message-content">
+              <p>Hi! I'm here to help you submit your weekly report. Please share your key accomplishments, challenges, and plans for next week.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chat-input-container">
+          <textarea id="chatInput" placeholder="Type your weekly report here..." rows="3"></textarea>
+          <div class="chat-actions">
+            <button id="submitReport" class="btn btn-primary btn-sm">
+              <i class="bi bi-send me-1"></i>Submit Report
+            </button>
+            <button id="viewReports" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-file-text me-1"></i>View Reports
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="left">
+          <div class="logo"><i class="bi bi-speedometer2"></i></div>
+          <strong class="text">WorkFlow</strong>
+        </div>
+        <span class="badge text">PLUS</span>
+      </div>
+
+      <div class="menuGroupTitle">Menu</div>
+      <div class="menu">
+        <a class="item" href="index.html"><i class="bi bi-grid"></i><span class="text">Dashboard</span></a>
+        <a class="item" href="#"><i class="bi bi-graph-up"></i><span class="text">Analytics</span><span class="notification">3</span></a>
+        <a class="item" href="#"><i class="bi bi-lightbulb"></i><span class="text">Insights</span></a>
+        <a class="item" href="#"><i class="bi bi-bell"></i><span class="text">Updates</span></a>
+        <a class="item" href="#"><i class="bi bi-people"></i><span class="text">Customers</span></a>
+      </div>
+
+      <div class="menuGroupTitle">Products</div>
+      <div class="menu">
+        <a class="item" href="#"><i class="bi bi-bag"></i><span class="text">Store</span><span class="notification">NEW</span></a>
+        <a class="item" href="#"><i class="bi bi-percent"></i><span class="text">Discounts</span></a>
+        <a class="item" href="#"><i class="bi bi-plug"></i><span class="text">Integration</span></a>
+        <a class="item" href="#"><i class="bi bi-chat-left-text"></i><span class="text">Feedback</span></a>
+      </div>
+
+      <div class="menuGroupTitle">General</div>
+      <div class="menu">
+          <a class="item" href="profile.html"
+            ><i class="bi bi-person"></i><span class="text">Profile</span></a
+          >
+          <a class="item" href="settings.html"
+            ><i class="bi bi-gear"></i><span class="text">Settings</span></a
+          >
+          <a class="item active" href="#"
+            ><i class="bi bi-file-text"></i><span class="text">Reports</span></a
+          >
+          <a class="item" href="schedule.html"
+            ><i class="bi bi-calendar3"></i
+            ><span class="text">Schedule</span></a
+          >
+          <a class="item" href="#"
+            ><i class="bi bi-lifesaver"></i
+            ><span class="text">Help Desk</span></a
+          >
+        </div>
+
+      <div class="footer">
+        <button id="chatbotBtn" class="btn btn-primary d-flex align-items-center justify-content-center gap-2 mb-2">
+          <i class="bi bi-chat-dots"></i><span class="text">Weekly Report</span>
+        </button>
+        <button id="collapseBtn" class="btn btn-dark d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-layout-sidebar-inset"></i><span class="text">Collapse</span>
+        </button>
+        <a class="item" href="#" style="text-decoration: none; padding: 10px; border-radius: 10px; background:#fff0ee;color:var(--brand)"><i
+            class="bi bi-box-arrow-right"  style="padding:10px 10px; font-size: 17px;"></i></i><span class="text">Log out</span></a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- Top bar -->
+      <div class="topbar">
+        <button id="mobileToggle" class="btn btn-ghost d-lg-none"><i class="bi bi-list fs-5"></i></button>
+        <h5 class="mb-0">Report System</h5>
+        <div class="searchbox">
+          <i class="bi bi-search"></i>
+          <input id="reportSearch" type="text" placeholder="Search reports">
+        </div>
+        <button class="btn btn-ghost notification-btn">
+          <i class="bi bi-bell"></i>
+          <span class="notification-dot"></span>
+        </button>
+        <!--Date and time-->
+        <div id="nigeriaDateTime" class="btn btn-ghost d-none d-md-inline-flex" style="font-weight:600"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const el = document.getElementById("nigeriaDateTime");
+
+  function canUseTimeZone() {
+    try {
+      new Intl.DateTimeFormat("en-NG", { timeZone: "Africa/Lagos" }).format(new Date());
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function formatNigeriaNow() {
+    const now = new Date();
+
+    if (canUseTimeZone()) {
+      return new Intl.DateTimeFormat("en-NG", {
+        timeZone: "Africa/Lagos",
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: true
+      }).format(now);
+    }
+
+    // Fallback: Nigeria is UTC+1 and has no DST
+    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const lagos = new Date(utcMs + 1 * 60 * 60 * 1000);
+    return lagos.toLocaleString("en-GB", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hour12: true
+    });
+  }
+
+  function tick() {
+    el.textContent = formatNigeriaNow();
+  }
+
+  tick();
+  setInterval(tick, 1000);
+});
+</script>
+        <div class="dropdown profile-dropdown">
+          <div class="d-flex align-items-center gap-2 profile-trigger" id="profileDropdown">
+            <img src="img/ALEMEIHC.jpg" class="rounded-circle" width="36" height="36" alt="">
+            <div class="d-none d-md-block">
+              <div class="fw-semibold"> Chiemela Favour</div>
+              <div class="small text-secondary">Admin</div>
+            </div>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+          <div class="dropdown-menu profile-menu" id="profileMenu">
+            <div class="profile-header">
+              <img src="img/ALEMEIHC.jpg" class="rounded-circle" width="32" height="32" alt="">
+              <div class="profile-info">
+                <div class="profile-name">Chiemela Favour</div>
+                <div class="profile-email">admin@workflow.com</div>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="profile.html"><i class="bi bi-person"></i>View Profile</a>
+            <a class="dropdown-item" href="settings.html"><i class="bi bi-gear"></i>Account Settings</a>
+            <a class="dropdown-item" href="#"><i class="bi bi-credit-card"></i>Billing</a>
+            <a class="dropdown-item" href="#"><i class="bi bi-shield-check"></i>Privacy & Security</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="#"><i class="bi bi-question-circle"></i>Help & Support</a>
+            <a class="dropdown-item" href="#"><i class="bi bi-file-text"></i>Documentation</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right"></i>Sign Out</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Summary Cards -->
+      <div class="cards kpi-grid">
+        <div class="panel kpi">
+          <div class="icon">
+            <i class="bi bi-calendar-week"></i>
+          </div>
+          <div class="content">
+            <h6>This Week</h6>
+            <div class="value" id="weeklyStatus">Pending</div>
+            <div class="change">
+              <span id="weeklyDeadline">Due Friday 11:59 PM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel kpi">
+          <div class="icon">
+            <i class="bi bi-file-text"></i>
+          </div>
+          <div class="content">
+            <h6>Total Reports</h6>
+            <div class="value" id="totalReports">0</div>
+            <div class="change">
+              <span class="text-success">All time</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel kpi">
+          <div class="icon">
+            <i class="bi bi-calendar-month"></i>
+          </div>
+          <div class="content">
+            <h6>This Month</h6>
+            <div class="value" id="monthlyReports">0</div>
+            <div class="change">
+              <span>Weekly reports</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel kpi">
+          <div class="icon">
+            <i class="bi bi-graph-up"></i>
+          </div>
+          <div class="content">
+            <h6>Completion Rate</h6>
+            <div class="value" id="completionRate">100%</div>
+            <div class="change">
+              <span class="text-success">On track</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports Filter -->
+      <div class="panel">
+        <div class="reports-filter">
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="weekly">Weekly Reports</button>
+            <button class="filter-tab" data-filter="monthly">Monthly Reports</button>
+            <!--<button class="filter-tab" data-filter="messages">Messages</button>-->
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-outline-primary btn-sm" onclick="generateMonthlyReport()">
+              <i class="bi bi-plus-circle me-1"></i>Generate Monthly
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="exportReports()">
+              <i class="bi bi-download me-1"></i>Export
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Reports Section -->
+      <div class="reports-section" id="weeklySection">
+        <div class="panel">
+          <h6>Weekly Reports</h6>
+          <div class="reports-list" id="weeklyReportsList">
+            <div class="empty-state">
+              <i class="bi bi-file-text"></i>
+              <h6>No weekly reports yet</h6>
+              <p>Click the "Weekly Report" button to submit your first report.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Reports Section -->
+      <div class="reports-section" id="monthlySection" style="display: none;">
+        <div class="panel">
+          <h6>Monthly Reports</h6>
+          <div class="reports-list" id="monthlyReportsList">
+            <div class="empty-state">
+              <i class="bi bi-calendar-month"></i>
+              <h6>No monthly reports yet</h6>
+              <p>Monthly reports are automatically generated from weekly reports at the end of each month.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages Section -->
+      <div class="reports-section" id="messagesSection" style="display: none;">
+        <div class="panel">
+          <h6>Chat Messages</h6>
+          <div class="reports-list" id="messagesList">
+            <div class="empty-state">
+              <i class="bi bi-chat-dots"></i>
+              <h6>No messages yet</h6>
+              <p>Start chatting with the Weekly Report Assistant to see your messages here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Report Detail Modal -->
+  <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="reportModalLabel">Report Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="reportModalContent">
+          <!-- Report content will be loaded here -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" onclick="exportSingleReport()">
+            <i class="bi bi-download me-1"></i>Export
+          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!--profile dropdown js-->
+    <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const trigger = document.getElementById("profileDropdown");
+    const menu = document.getElementById("profileMenu");
+
+    trigger.addEventListener("click", () => {
+      menu.classList.toggle("show");
+    });
+
+    // Close when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!trigger.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  });
+</script>
+
+<!--clickable chatbot-->
+<script>
+(function () {
+  const ready = (fn) =>
+    document.readyState !== 'loading'
+      ? fn()
+      : document.addEventListener('DOMContentLoaded', fn);
+
+  ready(function () {
+    const btn = document.getElementById('chatbotBtn');
+    const panel = document.getElementById('chatbotPanel');
+    const close = document.getElementById('closeChatbot');
+
+    if (btn && panel) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        panel.classList.add('open');
+      });
+    }
+
+    if (close && panel) {
+      close.addEventListener('click', function () {
+        panel.classList.remove('open');
+      });
+    }
+
+    // OPTIONAL: safely wire other (now-missing) elements to avoid crashes
+    const safeOn = (el, evt, handler) => el && el.addEventListener && el.addEventListener(evt, handler);
+
+    safeOn(document.getElementById('tableSearch'), 'input', () => {});
+    safeOn(document.getElementById('sortBy'), 'change', () => {});
+    const notifBtn = document.querySelector('.notification-btn');
+    safeOn(notifBtn, 'click', () => {});
+    // Add similar guards for any other selectors your script.js expects.
+  });
+})();
+</script>
+
+  <!-- Custom Script -->
+  <script src="script.js"></script>
+</body>
+
+</html>

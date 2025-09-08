@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Staff Attendance Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f8f9fa;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .staff-card {
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin: 10px 0;
+      background: #fff;
+      transition: 0.3s;
+    }
+    .staff-online {
+      border-left: 6px solid #28a745;
+    }
+    .staff-offline {
+      border-left: 6px solid #6c757d;
+    }
+    .status-badge {
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+    .online {
+      background: #28a745;
+      color: #fff;
+    }
+    .offline {
+      background: #6c757d;
+      color: #fff;
+    }
+    .btn-main {
+      background: #f2552c;
+      border: none;
+      color: #fff;
+    }
+    .btn-main:hover {
+      background: #d9441e;
+    }
+  </style>
+</head>
+<body>
+<div class="container py-5">
+  <h2 class="mb-4 text-center" style="color:#f2552c;">Admin Dashboard - Staff Attendance</h2>
+  
+  <div id="staffList"></div>
+</div>
+
+<!-- Popup Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow">
+      <div class="modal-header" style="background:#f2552c; color:white;">
+        <h5 class="modal-title">Status Update</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center" id="modalMessage">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-main" data-bs-dismiss="modal">Okay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Dummy staff data
+  let staffData = JSON.parse(localStorage.getItem("staffData")) || [
+    { id: 1, name: "John Doe", role: "staff", status: "offline", time: "" },
+    { id: 2, name: "Jane Smith", role: "intern", status: "offline", time: "" }
+  ];
+
+  const workLocation = {  lat: 9.1552515,
+  lng: 7.3405741}; // Example: Lagos
+  const allowedRadius = 5000; // meters
+
+  function renderStaff() {
+    const staffList = document.getElementById("staffList");
+    staffList.innerHTML = "";
+    staffData.forEach(staff => {
+      let statusClass = staff.status === "online" ? "staff-online" : "staff-offline";
+      let badgeClass = staff.status === "online" ? "online" : "offline";
+      staffList.innerHTML += `
+        <div class="staff-card ${statusClass}">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5>${staff.name} <span class="badge ${badgeClass} status-badge">${staff.status}</span></h5>
+            <button class="btn btn-sm btn-main" onclick="toggleStatus(${staff.id})">
+              ${staff.status === "online" ? "Go Offline" : "Go Online"}
+            </button>
+          </div>
+          <p class="mb-0"><small>${staff.time || "No record yet"}</small></p>
+        </div>
+      `;
+    });
+  }
+
+  function toggleStatus(id) {
+    let staff = staffData.find(s => s.id === id);
+
+    if (staff.status === "offline") {
+      // check location before going online
+      navigator.geolocation.getCurrentPosition(pos => {
+        let dist = getDistanceFromLatLon(pos.coords.latitude, pos.coords.longitude, workLocation.lat, workLocation.lng);
+        if (dist > allowedRadius) {
+          showModal("You must be at the work location to log in!");
+          return;
+        }
+
+        let now = new Date();
+        let hour = now.getHours();
+        let minute = now.getMinutes().toString().padStart(2, "0");
+        let timeStr = `${hour}:${minute}`;
+        let cutoff = staff.role === "intern" ? 8 : 9;
+        let statusNote = hour < cutoff || (hour === cutoff && minute === "00") ? " - early" : " - late";
+
+        staff.status = "online";
+        staff.time = `Online by ${staff.name}, ${timeStr}${statusNote}`;
+        saveData();
+        renderStaff();
+        showModal(`${staff.name} is now online.`);
+      });
+    } else {
+      // going offline
+      let now = new Date();
+      let timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      staff.status = "offline";
+      staff.time = `${staff.name} logged off at ${timeStr}`;
+      saveData();
+      renderStaff();
+      showModal(`${staff.name} is now offline.`);
+    }
+  }
+
+  function showModal(message) {
+    document.getElementById("modalMessage").innerText = message;
+    let modal = new bootstrap.Modal(document.getElementById("statusModal"));
+    modal.show();
+  }
+
+  function saveData() {
+    localStorage.setItem("staffData", JSON.stringify(staffData));
+  }
+
+  // Distance formula (Haversine)
+  function getDistanceFromLatLon(lat1, lon1, lat2, lon2) {
+    function deg2rad(deg) { return deg * (Math.PI/180); }
+    let R = 6371000; // meters
+    let dLat = deg2rad(lat2-lat1);
+    let dLon = deg2rad(lon2-lon1); 
+    let a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * 
+            Math.sin(dLon/2) * Math.sin(dLon/2); 
+    let c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+    return R * c;
+  }
+
+  renderStaff();
+</script>
+</body>
+</html>

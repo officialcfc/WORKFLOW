@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Profile - Dashboard</title>
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app">
+    <!-- CHATBOT PANEL -->
+    <div id="chatbotPanel" class="chatbot-panel">
+      <div class="chatbot-header">
+        <h6><i class="bi bi-chat-dots me-2"></i>Weekly Report Assistant</h6>
+        <button id="closeChatbot" class="btn btn-ghost btn-sm">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+      
+      <div class="chatbot-status">
+        <div class="status-item">
+          <span class="status-label">Next Deadline:</span>
+          <span class="status-value" id="nextDeadline">Friday 11:59 PM</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">This Week:</span>
+          <span class="status-value" id="weekStatus">Pending</span>
+        </div>
+      </div>
+      
+      <div class="chatbot-content">
+        <div class="chat-messages" id="chatMessages">
+          <div class="message bot-message">
+            <i class="bi bi-robot"></i>
+            <div class="message-content">
+              <p>Hi! I'm here to help you submit your weekly report. Please share your key accomplishments, challenges, and plans for next week.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chat-input-container">
+          <textarea id="chatInput" placeholder="Type your weekly report here..." rows="3"></textarea>
+          <div class="chat-actions">
+            <button id="submitReport" class="btn btn-primary btn-sm">
+              <i class="bi bi-send me-1"></i>Submit Report
+            </button>
+            <button id="viewReports" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-file-text me-1"></i>View Reports
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="left">
+          <div class="logo"><i class="bi bi-speedometer2"></i></div>
+          <strong class="text">WorkFlow</strong>
+        </div>
+        <span class="badge text">PLUS</span>
+      </div>
+
+      <div class="menuGroupTitle">Menu</div>
+      <div class="menu">
+        <a class="item" href="index.html"><i class="bi bi-grid"></i><span class="text">Dashboard</span></a>
+        <a class="item" href="#"><i class="bi bi-graph-up"></i><span class="text">Analytics</span><span class="notification">3</span></a>
+        <a class="item" href="#"><i class="bi bi-lightbulb"></i><span class="text">Insights</span></a>
+        <a class="item" href="#"><i class="bi bi-bell"></i><span class="text">Updates</span></a>
+        <a class="item" href="#"><i class="bi bi-people"></i><span class="text">Customers</span></a>
+      </div>
+
+      <div class="menuGroupTitle">Products</div>
+      <div class="menu">
+        <a class="item" href="#"><i class="bi bi-bag"></i><span class="text">Store</span><span class="notification">NEW</span></a>
+        <a class="item" href="#"><i class="bi bi-percent"></i><span class="text">Discounts</span></a>
+        <a class="item" href="#"><i class="bi bi-plug"></i><span class="text">Integration</span></a>
+        <a class="item" href="#"><i class="bi bi-chat-left-text"></i><span class="text">Feedback</span></a>
+      </div>
+
+      <div class="menuGroupTitle">General</div>
+      <div class="menu">
+          <a class="item active" href="#"
+            ><i class="bi bi-person"></i><span class="text">Profile</span></a
+          >
+          <a class="item" href="settings.html"
+            ><i class="bi bi-gear"></i><span class="text">Settings</span></a
+          >
+          <a class="item" href="reports.html"
+            ><i class="bi bi-file-text"></i><span class="text">Reports</span></a
+          >
+          <a class="item" href="schedule.html"
+            ><i class="bi bi-calendar3"></i
+            ><span class="text">Schedule</span></a
+          >
+          <a class="item" href="#"
+            ><i class="bi bi-lifesaver"></i
+            ><span class="text">Help Desk</span></a
+          >
+        </div>
+
+
+      <div class="footer">
+        <button id="chatbotBtn" class="btn btn-primary d-flex align-items-center justify-content-center gap-2 mb-2">
+          <i class="bi bi-chat-dots"></i><span class="text">Weekly Report</span>
+        </button>
+        <button id="collapseBtn" class="btn btn-dark d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-layout-sidebar-inset"></i><span class="text">Collapse</span>
+        </button>
+        <a class="item" href="#" style="text-decoration: none; padding: 10px; border-radius: 10px; background:#fff0ee;color:var(--brand)"><i
+            class="bi bi-box-arrow-right"  style="padding:10px 10px; font-size: 17px;"></i></i><span class="text">Log out</span></a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- Top bar -->
+      <div class="topbar">
+        <button id="mobileToggle" class="btn btn-ghost d-lg-none"><i class="bi bi-list fs-5"></i></button>
+        <h5 class="mb-0">Admin Profile</h5>
+        <div class="searchbox">
+          <i class="bi bi-search"></i>
+          <input id="globalSearch" type="text" placeholder="Search">
+        </div>
+        <!--Date and clock-->
+        <div id="nigeriaDateTime" class="btn btn-ghost d-none d-md-inline-flex" style="font-weight:600"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const el = document.getElementById("nigeriaDateTime");
+
+  function canUseTimeZone() {
+    try {
+      new Intl.DateTimeFormat("en-NG", { timeZone: "Africa/Lagos" }).format(new Date());
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function formatNigeriaNow() {
+    const now = new Date();
+
+    if (canUseTimeZone()) {
+      return new Intl.DateTimeFormat("en-NG", {
+        timeZone: "Africa/Lagos",
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: true
+      }).format(now);
+    }
+
+    // Fallback: Nigeria is UTC+1 and has no DST
+    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const lagos = new Date(utcMs + 1 * 60 * 60 * 1000);
+    return lagos.toLocaleString("en-GB", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hour12: true
+    });
+  }
+
+  function tick() {
+    el.textContent = formatNigeriaNow();
+  }
+
+  tick();
+  setInterval(tick, 1000);
+});
+</script>
+        <button class="btn btn-ghost notification-btn">
+          <i class="bi bi-bell"></i>
+          <span class="notification-dot"></span>
+        </button>
+        <div class="dropdown profile-dropdown">
+          <div class="d-flex align-items-center gap-2 profile-trigger" id="profileDropdown">
+            <img src="img/ALEMEIHC.jpg" class="rounded-circle" width="36" height="36" alt="">
+            <div class="d-none d-md-block">
+              <div class="fw-semibold">Chiemela Favour</div>
+              <div class="small text-secondary">Admin</div>
+            </div>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+          <div class="dropdown-menu profile-menu" id="profileMenu">
+            <div class="profile-header">
+              <img src="img/ALEMEIHC.jpg" class="rounded-circle" width="32" height="32" alt="">
+              <div class="profile-info">
+                <div class="profile-name">Chiemela Favour</div>
+                <div class="profile-email">admin@workflow.com</div>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="profile.html"><i class="bi bi-person"></i>View Profile</a>
+            <a class="dropdown-item" href="settings.html"><i class="bi bi-gear"></i>Account Settings</a>
+            <a class="dropdown-item" href="#"><i class="bi bi-credit-card"></i>Billing</a>
+            <a class="dropdown-item" href="#"><i class="bi bi-shield-check"></i>Privacy & Security</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="#"><i class="bi bi-question-circle"></i>Help & Support</a>
+            <a class="dropdown-item" href="#"><i class="bi bi-file-text"></i>Documentation</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right"></i>Sign Out</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Content -->
+      <div class="panel table-card">
+        <div class="profile-content">
+          <div class="profile-banner">
+  <div class="banner-bg"></div>
+  
+  <div class="profile-avatar-large">
+    <!-- Profile Image -->
+    <img id="profileImage" src="img/profile-icon.png" class="rounded-circle" width="120" height="120" alt="">
+
+    <!-- Camera Button -->
+    <button id="editAvatarBtn" class="btn btn-sm btn-primary avatar-edit-btn">
+      <i class="bi bi-camera"></i>
+    </button>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+  </div>
+</div>
+          
+          <div class="profile-details">
+            <div class="profile-header-info">
+              <h2>Chiemela Favour</h2>
+              <p class="text-muted">Administrator • Joined March 2024</p>
+              <div class="profile-badges">
+                <span class="badge bg-primary">Admin</span>
+                <span class="badge bg-success">Verified</span>
+                <span class="badge bg-warning">PLUS Plan</span>
+              </div>
+            </div>
+            
+            <div class="profile-stats">
+              <div class="stat-item">
+                <h4>31</h4>
+                <span>Total Report</span>
+              </div>
+              <div class="stat-item">
+                <h4>₦39,234</h4>
+                <span><!--Revenue Generated-->Total Staff Deduction</span>
+              </div>
+              <div class="stat-item">
+                <h4>65</h4>
+                <span>Active Staff</span>
+              </div>
+              <div class="stat-item">
+                <h4>94.5%</h4>
+                <span>Success Rate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Information Cards -->
+      <div class="cards">
+        <div class="panel">
+          <div class="card-header">
+            <h6>Personal Information</h6>
+            <a href="settings.html"><button class="btn btn-sm btn-outline-primary">Edit</button></a>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Full Name</label>
+              <span>Chiemela Favour</span>
+            </div>
+            <div class="info-item">
+              <label>Email Address</label>
+              <span>admin@workflow.com</span>
+            </div>
+            <div class="info-item">
+              <label>Phone Number</label>
+              <span>(+234) 708 123-4567</span>
+            </div>
+            <div class="info-item">
+              <label>Location</label>
+              <span>Wuye, Abuja</span>
+            </div>
+            <div class="info-item">
+              <label>Department</label>
+              <span>Admin</span>
+            </div>
+            <div class="info-item">
+              <label>Employee ID</label>
+              <span>OIR-1235554</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="card-header">
+            <h6>Account Details</h6>
+            <button class="btn btn-sm btn-outline-primary">Manage</button>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Account Type</label>
+              <span class="badge bg-warning" style="color: white;">PLUS Plan</span>
+            </div>
+            <div class="info-item">
+              <label>Last Login</label>
+              <span>Today, 2:15 PM</span>
+            </div>
+            <div class="info-item">
+              <label>Account Status</label>
+              <span class="badge bg-success" style="color: white;">Active</span>
+            </div>
+            <div class="info-item">
+              <label>Two-Factor Auth</label>
+              <span class="badge bg-success" style="color: white;">Enabled</span>
+            </div>
+            <div class="info-item">
+              <label>Session Timeout</label>
+              <span>4 hours</span>
+            </div>
+            <div class="info-item">
+              <label>Data Export</label>
+              <div class="export-options">
+                <button class="btn btn-sm btn-outline-primary" onclick="downloadData('csv')">CSV</button>
+                <button class="btn btn-sm btn-outline-primary" onclick="downloadData('json')">JSON</button>
+                <button class="btn btn-sm btn-outline-primary" onclick="downloadData('pdf')">PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="panel">
+        <h6>Recent Activity</h6>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon bg-success">
+              <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="activity-content">
+              <p><strong>Profile updated</strong></p>
+              <span class="text-muted">Updated contact information • 2 hours ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-primary">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="activity-content">
+              <p><strong>Security settings changed</strong></p>
+              <span class="text-muted">Enabled two-factor authentication • Yesterday</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-warning">
+              <i class="bi bi-download"></i>
+            </div>
+            <div class="activity-content">
+              <p><strong>Data export completed</strong></p>
+              <span class="text-muted">Exported staff data for Q4 2024 • 3 days ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom Script -->
+  <script src="script.js"></script>
+  <!--profile dropdown js-->
+    <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const trigger = document.getElementById("profileDropdown");
+    const menu = document.getElementById("profileMenu");
+
+    trigger.addEventListener("click", () => {
+      menu.classList.toggle("show");
+    });
+
+    // Close when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!trigger.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  });
+</script>
+<!--clickable chatbot-->
+<script>
+(function () {
+  const ready = (fn) =>
+    document.readyState !== 'loading'
+      ? fn()
+      : document.addEventListener('DOMContentLoaded', fn);
+
+  ready(function () {
+    const btn = document.getElementById('chatbotBtn');
+    const panel = document.getElementById('chatbotPanel');
+    const close = document.getElementById('closeChatbot');
+
+    if (btn && panel) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        panel.classList.add('open');
+      });
+    }
+
+    if (close && panel) {
+      close.addEventListener('click', function () {
+        panel.classList.remove('open');
+      });
+    }
+
+    // OPTIONAL: safely wire other (now-missing) elements to avoid crashes
+    const safeOn = (el, evt, handler) => el && el.addEventListener && el.addEventListener(evt, handler);
+
+    safeOn(document.getElementById('tableSearch'), 'input', () => {});
+    safeOn(document.getElementById('sortBy'), 'change', () => {});
+    const notifBtn = document.querySelector('.notification-btn');
+    safeOn(notifBtn, 'click', () => {});
+    // Add similar guards for any other selectors your script.js expects.
+  });
+})();
+</script>
+<!--Profile pic changes-->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const editBtn = document.getElementById("editAvatarBtn");
+  const fileInput = document.getElementById("avatarInput");
+  const profileImg = document.getElementById("profileImage");
+
+  // Trigger file input when camera button is clicked
+  editBtn.addEventListener("click", () => {
+    fileInput.click();
+  });
+
+  // When a new image is chosen
+  fileInput.addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        profileImg.src = e.target.result; // Update avatar
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+});
+</script>
+</body>
+
+</html>
